@@ -41,6 +41,14 @@ Os dados da Cremoso estão exclusivamente em `src/lib/demo.ts`. Uma empresa cria
 - Visões por perfil operacional da unidade: a central fornecedora vê a fila de atendimento por destino e setor, enquanto a unidade de vendas vê reposições, recebimentos e contagens. O perfil é configurável em Cadastros → Unidades e, por padrão, é identificado pelas rotinas/pedidos.
 - A central não recebe tarefas de contagem nem ações de nova reposição. Seu histórico de contagens consulta as unidades que ela atende.
 - Contagens podem ser impressas em A4 individualmente ou conforme o filtro do histórico. A impressão das comandas por setor continua em papel térmico de 80 mm.
+- Instalação na tela inicial com a logo Sorvete Cremoso, ícones próprios para Android e iPhone, manifesto e abertura em janela independente. O botão Instalar app está no menu e na tela de login.
+- Experiência móvel com alvos de toque ampliados, entradas de 16 px, ações principais no início, pendências em destaque, tarefas concluídas recolhidas, busca na contagem e fila da central antes dos atalhos secundários.
+
+## Instalar no celular
+
+No Android, abra o site no Chrome e use o botão Instalar app no menu do sistema. Quando o navegador não oferece a instalação diretamente, o botão mostra as instruções para o menu do Chrome. No iPhone, abra no Safari e use Compartilhar → Adicionar à Tela de Início; mantenha Abrir como App da Web ativado quando disponível.
+
+O ícone fica na tela inicial e o sistema abre em uma janela própria. Não se trata de um pacote da Play Store ou App Store. Pedidos, contagens e recebimentos continuam exigindo internet. O service worker guarda somente uma página estática de reconexão e não armazena dados autenticados nem chamadas de API para uso offline.
 
 ## Atualização de 27/11: leitura das contagens pela central
 
@@ -120,3 +128,5 @@ Os testes de domínio cobrem troca de sabor com total consolidado igual, produto
 Referências da integração: [Supabase — clientes e autenticação](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [Next.js — implantação](https://nextjs.org/docs/app/getting-started/deploying).
 
 
+
+Fluxo de reposição: a unidade de destino confirma o pedido; a fornecedora imprime os checklists por setor, confirma quantidades prontas e registra entregador e volumes na saída. O destino conta a entrega, compara e confirma o recebimento, justificando divergências. O aviso no WhatsApp é manual. A unidade selecionada define as ações exibidas, inclusive para administradores. O cadastro de empresa só aparece após confirmar que a conta não tem empresas; erros de conexão oferecem nova tentativa.

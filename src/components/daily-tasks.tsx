@@ -3,17 +3,9 @@
 import { AlertTriangle, CheckCircle2, ClipboardCheck, Clock3, ShoppingBag } from 'lucide-react';
 import type { DailyTask } from '@/lib/daily-tasks';
 
-export default function DailyTasks({ tasks, run }: { tasks: DailyTask[]; run: (task: DailyTask) => void }) {
-  const pending = tasks.filter(t => t.status !== 'done').length;
-  return <section className="panel daily-tasks" aria-label="Tarefas de hoje">
-    <div className="section-title"><div><p className="eyebrow">NÃO DEIXE PARA DEPOIS</p><h2>Tarefas de hoje</h2></div><span className={`tag ${pending ? 'warning' : 'success'}`}>{pending ? `${pending} pendente(s)` : 'Tudo em dia'}</span></div>
-    <p className="daily-intro">Confira os pedidos previstos nas rotinas e a contagem diária de cada unidade.</p>
-    {!tasks.length && <p className="muted">Cadastre produtos e rotinas para acompanhar as tarefas da unidade.</p>}
-    {tasks.map(task => <div key={task.id} className={`daily-task ${task.status}`}>
-      <span className="daily-icon">{task.status === 'done' ? <CheckCircle2 size={21}/> : task.status === 'overdue' ? <AlertTriangle size={21}/> : task.kind === 'count' ? <ClipboardCheck size={21}/> : <ShoppingBag size={21}/>}</span>
-      <div className="grow"><div className="daily-title"><strong>{task.title}</strong><span className={`tag ${task.status === 'done' ? 'success' : task.status === 'overdue' ? 'warning' : 'blue'}`}>{task.status === 'done' ? 'Concluído' : task.status === 'overdue' ? 'Horário ultrapassado' : 'Pendente'}</span></div><small>{task.unitName}</small><p>{task.description}</p></div>
-      {task.status === 'done' && !task.orderId ? <span className="daily-finished"><CheckCircle2 size={16}/> Hoje</span> : <button className={`button compact ${task.status === 'overdue' ? 'primary' : 'secondary'}`} onClick={() => run(task)}>{task.orderId ? 'Ver pedido' : task.kind === 'count' ? 'Fazer contagem' : 'Fazer pedido'}</button>}
-    </div>)}
-    <div className="daily-foot"><Clock3 size={14}/> Horários no fuso deste dispositivo. Um pedido com outro prazo de entrega não conclui esta rotina.</div>
-  </section>;
+export default function DailyTasks({tasks,run}:{tasks:DailyTask[];run:(task:DailyTask)=>void}) {
+  const pending=tasks.filter(t=>t.status!=='done'); const completed=tasks.filter(t=>t.status==='done');
+  const multipleUnits=new Set(tasks.map(t=>t.unitId)).size>1;
+  function renderTask(task:DailyTask){return <div key={task.id} className={`daily-task ${task.status}`}><span className="daily-icon">{task.status==='done'?<CheckCircle2 size={21}/>:task.status==='overdue'?<AlertTriangle size={21}/>:task.kind==='count'?<ClipboardCheck size={21}/>:<ShoppingBag size={21}/>}</span><div className="grow"><div className="daily-title"><strong>{task.title}</strong><span className={`tag ${task.status==='done'?'success':task.status==='overdue'?'warning':'blue'}`}>{task.status==='done'?'Concluído':task.status==='overdue'?'Atrasado':'Pendente'}</span></div>{multipleUnits&&<small>{task.unitName}</small>}<p>{task.kind==='order'&&task.routine&&task.status!=='done'?`Até ${task.cutoff} · Entrega ${task.routine.nextDay?'amanhã':'hoje'} ${task.routine.delivery}`:task.description}</p></div>{task.status==='done'&&!task.orderId?<span className="daily-finished"><CheckCircle2 size={16}/> Hoje</span>:<button className={`button compact ${task.status==='overdue'?'primary':'secondary'}`} onClick={()=>run(task)}>{task.orderId?'Ver pedido':task.kind==='count'?'Contar':'Fazer pedido'}</button>}</div>;}
+  return <section className="panel daily-tasks" aria-label="Tarefas de hoje"><div className="section-title"><h2>Hoje</h2><span className={`tag ${pending.length?'warning':'success'}`}>{pending.length?`${pending.length} pendente${pending.length>1?'s':''}`:'Tudo em dia'}</span></div><p className="daily-intro">Pedidos previstos e contagem de estoque.</p>{!tasks.length&&<p className="muted">Cadastre produtos e rotinas para acompanhar as tarefas.</p>}{pending.map(renderTask)}{completed.length>0&&<details className="completed-tasks"><summary>Concluídas ({completed.length})</summary>{completed.map(renderTask)}</details>}<details className="task-help"><summary><Clock3 size={14}/> Sobre os horários</summary><p>Horários no fuso deste dispositivo. O prazo de entrega do pedido precisa corresponder ao da rotina.</p></details></section>;
 }
